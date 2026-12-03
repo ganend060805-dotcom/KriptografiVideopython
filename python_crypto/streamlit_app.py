@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from python_crypto.crypto_engine import (
+from crypto_engine import (
     AESCCMCipher,
     AESCipher,
     CamelliaCipher,

@@ -108,11 +108,12 @@ command `uvicorn web_app.main:app --host 0.0.0.0 --port $PORT`.
 Tambahkan repository GitHub ke Streamlit Community Cloud, lalu isi **Main file
 path** dengan `python_crypto/streamlit_app.py`. Gunakan branch yang berisi
 aplikasi dan file `python_crypto/requirements.txt`; Streamlit akan memasang
-dependensi dari file tersebut. Untuk menjalankan lokal dari root repository:
+dependensi dari file tersebut. Untuk menjalankan lokal:
 
 ```powershell
-python -m pip install -r python_crypto/requirements.txt
-python -m streamlit run python_crypto/streamlit_app.py
+cd python_crypto
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
 ```
 
 App Streamlit menyediakan enkripsi video dan dekripsi file `.enc`, dengan batas
