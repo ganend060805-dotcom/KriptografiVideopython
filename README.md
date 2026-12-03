@@ -18,6 +18,7 @@ KriptografiVideopython/
 ├── python_crypto/
 │   ├── requirements.txt
 │   ├── cli.py
+│   ├── streamlit_app.py
 │   └── crypto_engine/
 │       ├── __init__.py
 │       ├── base_cipher.py
@@ -101,3 +102,18 @@ python -m uvicorn web_app.main:app --reload
 Untuk deployment Render, buat **Web Service** dengan root directory
 `python_crypto`, build command `pip install -r requirements.txt`, dan start
 command `uvicorn web_app.main:app --host 0.0.0.0 --port $PORT`.
+
+## Deploy ke Streamlit Community Cloud
+
+Tambahkan repository GitHub ke Streamlit Community Cloud, lalu isi **Main file
+path** dengan `python_crypto/streamlit_app.py`. Gunakan branch yang berisi
+aplikasi dan file `python_crypto/requirements.txt`; Streamlit akan memasang
+dependensi dari file tersebut. Untuk menjalankan lokal dari root repository:
+
+```powershell
+python -m pip install -r python_crypto/requirements.txt
+python -m streamlit run python_crypto/streamlit_app.py
+```
+
+App Streamlit menyediakan enkripsi video dan dekripsi file `.enc`, dengan batas
+unggah 100 MB.
