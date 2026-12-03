@@ -100,9 +100,10 @@ st.markdown(
       max-width: 1152px;
       margin: 0 auto;
       padding: 0 10px 36px;
+      overflow: hidden;
       border-radius: 7px;
-      background-color: #fbfbfb;
-      background-image: radial-gradient(#ececec .75px, transparent .75px);
+      background-color: #fbfbfb !important;
+      background-image: radial-gradient(#ececec .75px, transparent .75px) !important;
       background-size: 6px 6px;
       box-shadow: 0 30px 30px #0001;
     }
@@ -163,32 +164,38 @@ st.markdown(
     .kv-pill { display:inline-block; padding:8px 17px; border:1px solid #dedede; border-radius:999px; background:#fff; box-shadow:0 8px 14px #00000013; color:#666; font-size:12px; }
     .kv-workspace-title h2 { margin:20px 0 9px; color:#111; font-size:clamp(30px,4vw,47px); line-height:1; letter-spacing:-2.5px; font-weight:500; }
     .kv-workspace-title p { margin:0; color:#777; font-size:14px; }
-    [data-testid="stVerticalBlockBorderWrapper"] {
-      position:relative; max-width:850px; margin:0 auto; overflow:hidden; border:1px solid #e4e4e4;
-      border-radius:19px 19px 0 0; background:#fff; box-shadow:0 17px 34px #0000000b;
+    .st-key-form_card {
+      position:relative; width:100%; max-width:850px!important; margin:0 auto!important; overflow:hidden;
+      box-sizing:border-box; padding:5px 27px 0!important; border:1px solid #e4e4e4!important;
+      border-radius:19px; background:#fff!important; box-shadow:0 17px 34px #0000000b;
     }
-    [data-testid="stVerticalBlockBorderWrapper"]:before { content:""; display:block; height:5px; background:linear-gradient(90deg,#1f79f1,#33c9ee); }
-    [data-testid="stVerticalBlockBorderWrapper"] > div { padding:0 27px 8px; }
+    .st-key-form_card:before {
+      content:""; position:absolute; top:0; left:0; right:0; height:5px;
+      background:linear-gradient(90deg,#1f79f1,#33c9ee);
+    }
     .kv-form-top { display:flex; align-items:center; justify-content:space-between; padding:18px 0 16px; border-bottom:1px solid #ececec; margin-bottom:8px; }
     .kv-form-top h3 { margin:0; color:#111; font-size:18px; font-weight:600; }
     .kv-safe { border-radius:99px; padding:6px 10px; background:#effbf7; color:#078b57; font-size:11px; }
     [data-testid="stFileUploader"] label, [data-testid="stSelectbox"] label, [data-testid="stTextInput"] label { color:#222!important; font-size:12px!important; font-weight:700!important; }
-    [data-testid="stFileUploader"] section { border:1px solid #dbe0e8; border-radius:8px; background:#fff; }
-    [data-testid="stFileUploader"] button { border:0; border-radius:6px; background:#edf4ff; color:#176ee3; }
+    [data-testid="stFileUploader"] { color:#555!important; }
+    [data-testid="stFileUploader"] section { border:1px solid #dbe0e8!important; border-radius:8px!important; background:#fff!important; }
+    [data-testid="stFileUploader"] section * { color:#555!important; }
+    [data-testid="stFileUploader"] button { border:0!important; border-radius:6px!important; background:#edf4ff!important; color:#176ee3!important; }
+    [data-testid="stSelectbox"] [data-baseweb="select"],
     [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-    [data-testid="stTextInput"] input { border:1px solid #dbe0e8; border-radius:8px; background:#fff; color:#111; }
+    [data-testid="stTextInput"] input { border:1px solid #dbe0e8!important; border-radius:8px!important; background:#fff!important; color:#111!important; }
+    [data-testid="stSelectbox"] [data-baseweb="select"] * { color:#111!important; }
     [data-testid="stButton"] button, [data-testid="stDownloadButton"] button {
       min-height:42px; border:0; border-radius:8px; background:#176ee3; color:#fff; font-weight:700;
     }
     [data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stButton"] button { background:#14a873; }
     [data-testid="stAlert"] { max-width:850px; margin:10px auto; }
     .kv-note {
-      max-width:850px; margin:-1px auto 0; padding:15px 27px; border:1px solid #e4e4e4;
-      border-top:0; border-radius:0 0 19px 19px; background:#fff; color:#666; font-size:11px; line-height:1.5;
-      box-shadow:0 17px 34px #0000000b;
+      margin:12px -27px 0; padding:15px 27px; border-top:1px solid #ececec;
+      background:#fff; color:#666; font-size:11px; line-height:1.5;
     }
     .kv-trust { display:flex; justify-content:center; flex-wrap:wrap; gap:24px; margin:20px auto 0; color:#6c6c6c; font-size:11px; }
-    .kv-footer { padding:0 0 22px; background:#fff; color:#777; text-align:center; font-size:11px; }
+    .kv-footer { padding:0 0 22px; background:transparent; color:#777; text-align:center; font-size:11px; }
     @media(max-width:760px) {
       [data-testid="stAppViewContainer"] .main .block-container { padding:0 0 25px; }
       .kv-nav { padding:0 18px; }
@@ -205,7 +212,8 @@ st.markdown(
       .kv-tasks { left:-37px; bottom:-38px; }
       .kv-integrations { right:-48px; bottom:-43px; }
       .kv-workspace { padding:55px 18px; }
-      [data-testid="stVerticalBlockBorderWrapper"] > div { padding:0 19px 8px; }
+      .st-key-form_card { padding:5px 19px 0!important; }
+      .kv-note { margin:12px -19px 0; padding:15px 19px; }
       .kv-form-top { align-items:flex-start; flex-direction:column; gap:9px; }
       .kv-trust { gap:12px; }
     }
@@ -239,7 +247,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-with st.container(border=True):
+with st.container(key="form_card"):
     st.markdown(
         '<div class="kv-form-top"><h3>Enkripsi &amp; dekripsi</h3><span class="kv-safe">● Proses aman</span></div>',
         unsafe_allow_html=True,
@@ -285,10 +293,13 @@ with st.container(border=True):
             file_name=result["filename"],
             mime="application/octet-stream",
         )
+    st.markdown(
+        '<div class="kv-note"><b>Catatan:</b> batas unggah 100 MB. Saat dekripsi, gunakan algoritma dan kunci yang sama persis.</div>',
+        unsafe_allow_html=True,
+    )
 
 st.markdown(
     """
-    <div class="kv-note"><b>Catatan:</b> batas unggah 100 MB. Saat dekripsi, gunakan algoritma dan kunci yang sama persis.</div>
     <div class="kv-trust"><span>AES-256-GCM</span><span>ChaCha20-Poly1305</span><span>AES-256-CCM</span><span>Camellia-256-CBC + HMAC</span></div>
     <footer class="kv-footer">KriptoVideo — Enkripsi file video berbasis web.</footer>
     """,
