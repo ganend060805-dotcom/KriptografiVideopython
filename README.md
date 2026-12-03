@@ -99,11 +99,18 @@ $env:MAX_UPLOAD_BYTES = 209715200  # 200 MB
 python -m uvicorn web_app.main:app --reload
 ```
 
-Untuk deployment Render, buat **Web Service** dengan root directory
-`python_crypto`, build command `pip install -r requirements.txt`, dan start
-command `uvicorn web_app.main:app --host 0.0.0.0 --port $PORT`.
+Untuk mempertahankan tampilan yang ada di `web_app/static/index.html`, deploy
+aplikasi FastAPI ini ke Render sebagai **Web Service**:
 
-## Deploy ke Streamlit Community Cloud
+- Root directory: `python_crypto`
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn web_app.main:app --host 0.0.0.0 --port $PORT`
+
+Jangan deploy versi Streamlit jika ingin tampilan identik; Streamlit memakai
+komponen UI sendiri. Versi Streamlit di bawah ini adalah alternatif dengan
+tampilan berbeda.
+
+## Alternatif: Deploy ke Streamlit Community Cloud
 
 Tambahkan repository GitHub ke Streamlit Community Cloud, lalu isi **Main file
 path** dengan `python_crypto/streamlit_app.py`. Gunakan branch yang berisi
