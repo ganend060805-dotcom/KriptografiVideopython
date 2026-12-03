@@ -1,0 +1,103 @@
+# KriptoVideo — Aplikasi Enkripsi & Dekripsi File Video
+
+Project tugas kuliah Kriptografi File dengan pemisahan arsitektur:
+- **GUI (Frontend):** Java Swing (`java_gui/`)
+- **Engine Kriptografi (Backend):** Python 3 (`python_crypto/`)
+- **Web App:** FastAPI + halaman browser (`python_crypto/web_app/`)
+
+Dokumen spesifikasi lengkap tersedia pada [`PRD.md`](PRD.md).
+
+---
+
+## Struktur Project
+
+```text
+KriptografiVideopython/
+├── PRD.md
+├── README.md
+├── python_crypto/
+│   ├── requirements.txt
+│   ├── cli.py
+│   └── crypto_engine/
+│       ├── __init__.py
+│       ├── base_cipher.py
+│       ├── aes_cipher.py
+│       ├── chacha20_cipher.py
+│       ├── encryptor.py
+│       └── decryptor.py
+└── java_gui/
+    └── src/
+        └── com/
+            └── kriptovideo/
+                ├── Main.java
+                ├── bridge/
+                │   └── PythonCryptoBridge.java
+                └── gui/
+                    └── VideoCryptoFrame.java
+```
+
+---
+
+## Cara Menjalankan Aplikasi
+
+Jalankan perintah berikut dari root folder `KriptografiVideopython`:
+
+### 1. Siapkan Environment Python
+```powershell
+python --version
+python -m pip install -r python_crypto/requirements.txt
+```
+
+Pastikan `python --version` menampilkan Python yang benar. Jika Windows hanya
+menampilkan pesan Microsoft Store atau `python` tidak ditemukan, instal Python
+3 dari [python.org](https://www.python.org/downloads/windows/) dan centang
+opsi **Add python.exe to PATH** saat instalasi. Tutup lalu buka kembali
+terminal/Codex setelahnya.
+
+### 2. Kompilasi dan Jalankan GUI Java Swing
+```powershell
+mkdir -Force java_gui/out
+javac -d java_gui/out java_gui/src/com/kriptovideo/Main.java java_gui/src/com/kriptovideo/bridge/PythonCryptoBridge.java java_gui/src/com/kriptovideo/gui/VideoCryptoFrame.java
+java -cp java_gui/out com.kriptovideo.Main
+```
+
+Pilih video dan masukkan kunci, lalu tekan **Enkripsi**. Hasilnya dibuat di
+folder yang sama dengan nama `<video>.<ext>.enc`. Untuk memulihkannya, pilih
+file `.enc`, gunakan algoritma dan kunci yang sama, lalu tekan **Dekripsi**;
+hasilnya bernama `<video>_decrypted.<ext>`.
+
+## Uji Cepat dari Terminal
+
+Sesudah dependensi terpasang, proses dapat diuji tanpa GUI:
+
+```powershell
+cd python_crypto
+python cli.py --mode encrypt --algorithm AES --input "C:\path\video.mp4" --key "kunci-rahasia"
+python cli.py --mode decrypt --algorithm AES --input "C:\path\video.mp4.enc" --key "kunci-rahasia"
+```
+
+Gunakan pilihan algoritma yang sama pada kedua perintah (`AES`, `ChaCha20`,
+`AES-CCM`, atau `Camellia`). Dekripsi dengan kunci yang salah atau file yang diubah akan gagal
+demi menjaga integritas file asli.
+
+## Menjalankan Versi Web
+
+Instal dependensi, lalu jalankan server dari folder `python_crypto`:
+
+```powershell
+python -m pip install -r python_crypto/requirements.txt
+cd python_crypto
+python -m uvicorn web_app.main:app --reload
+```
+
+Buka `http://127.0.0.1:8000` di browser. Ukuran unggahan dibatasi 100 MB;
+atur nilai lain bila diperlukan sebelum menjalankan server:
+
+```powershell
+$env:MAX_UPLOAD_BYTES = 209715200  # 200 MB
+python -m uvicorn web_app.main:app --reload
+```
+
+Untuk deployment Render, buat **Web Service** dengan root directory
+`python_crypto`, build command `pip install -r requirements.txt`, dan start
+command `uvicorn web_app.main:app --host 0.0.0.0 --port $PORT`.
