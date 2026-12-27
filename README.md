@@ -62,10 +62,11 @@ javac -d java_gui/out java_gui/src/com/kriptovideo/Main.java java_gui/src/com/kr
 java -cp java_gui/out com.kriptovideo.Main
 ```
 
-Pilih video dan masukkan kunci, lalu tekan **Enkripsi**. Hasilnya dibuat di
-folder yang sama dengan nama `<video>.<ext>.enc`. Untuk memulihkannya, pilih
-file `.enc`, gunakan algoritma dan kunci yang sama, lalu tekan **Dekripsi**;
-hasilnya bernama `<video>_decrypted.<ext>`.
+Pilih video, masukkan kunci teks Vigenere dan kunci AES-256 berupa 64 karakter
+heksadesimal, lalu tekan **Enkripsi**. Hasilnya dibuat di folder yang sama
+dengan nama `<video>.<ext>.enc`. Untuk memulihkannya, pilih file `.enc`, gunakan
+kedua kunci yang sama, lalu tekan **Dekripsi**; hasilnya bernama
+`<video>_decrypted.<ext>`.
 
 ## Uji Cepat dari Terminal
 
@@ -73,13 +74,12 @@ Sesudah dependensi terpasang, proses dapat diuji tanpa GUI:
 
 ```powershell
 cd python_crypto
-python cli.py --mode encrypt --algorithm AES --input "C:\path\video.mp4" --key "kunci-rahasia"
-python cli.py --mode decrypt --algorithm AES --input "C:\path\video.mp4.enc" --key "kunci-rahasia"
+python cli.py --mode encrypt --input "C:\path\video.mp4" --key1 "KRIPTOGRAFI2024" --key2 "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+python cli.py --mode decrypt --input "C:\path\video.mp4.enc" --key1 "KRIPTOGRAFI2024" --key2 "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 ```
 
-Gunakan pilihan algoritma yang sama pada kedua perintah (`AES`, `ChaCha20`,
-`AES-CCM`, atau `Camellia`). Dekripsi dengan kunci yang salah atau file yang diubah akan gagal
-demi menjaga integritas file asli.
+Kedua kunci harus sama pada enkripsi dan dekripsi. Dekripsi dengan kunci AES
+yang salah atau file yang diubah akan gagal demi menjaga integritas file asli.
 
 ## Menjalankan Versi Web
 
@@ -123,5 +123,5 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-App Streamlit menyediakan enkripsi video dan dekripsi file `.enc`, dengan batas
-unggah 100 MB.
+App Streamlit menyediakan enkripsi Vigenere + AES-256-GCM dan dekripsi file
+`.enc`, dengan batas unggah 100 MB.

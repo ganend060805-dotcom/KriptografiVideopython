@@ -13,6 +13,7 @@ from crypto_engine import (
     ChaCha20Cipher,
     VideoDecryptor,
     VideoEncryptor,
+    VigenereAESCipher,
 )
 
 ALGORITHM_REGISTRY: Dict[str, Type[BaseCipher]] = {
@@ -44,20 +45,12 @@ def parse_args() -> argparse.Namespace:
         help="Mode operasi: encrypt atau decrypt",
     )
     parser.add_argument(
-        "--algorithm",
-        required=True,
-        help="Nama algoritma kriptografi (contoh: AES, ChaCha20)",
-    )
-    parser.add_argument(
         "--input",
         required=True,
         help="Path file input (video untuk encrypt, .enc untuk decrypt)",
     )
-    parser.add_argument(
-        "--key",
-        required=True,
-        help="Kunci enkripsi/dekripsi",
-    )
+    parser.add_argument("--key1", required=True, help="Kunci teks Vigenere")
+    parser.add_argument("--key2", required=True, help="Kunci AES-256 dalam 64 karakter hex")
     parser.add_argument(
         "--output",
         required=False,
@@ -73,14 +66,14 @@ def main() -> int:
     output_path = Path(args.output) if args.output else None
 
     try:
-        cipher = get_cipher(args.algorithm)
+        cipher = VigenereAESCipher(args.key1)
         if args.mode == "encrypt":
             encryptor = VideoEncryptor(cipher)
-            result_path = encryptor.encrypt_file(input_path, args.key, output_path)
+            result_path = encryptor.encrypt_file(input_path, args.key2, output_path)
             print(f"SUCCESS|Enkripsi selesai: {result_path}")
         else:
             decryptor = VideoDecryptor(cipher)
-            result_path = decryptor.decrypt_file(input_path, args.key, output_path)
+            result_path = decryptor.decrypt_file(input_path, args.key2, output_path)
             print(f"SUCCESS|Dekripsi selesai: {result_path}")
         return 0
     except NotImplementedError as exc:

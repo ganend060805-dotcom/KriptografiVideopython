@@ -18,6 +18,7 @@ from crypto_engine import (
     ChaCha20Cipher,
     VideoDecryptor,
     VideoEncryptor,
+    VigenereAESCipher,
 )
 
 APP_DIR = Path(__file__).parent
@@ -80,13 +81,13 @@ def health() -> dict[str, str]:
 @app.post("/api/encrypt")
 def encrypt_video(
     file: UploadFile = File(...),
-    algorithm: str = Form(...),
-    password: str = Form(...),
+    vigenere_key: str = Form(...),
+    aes_key: str = Form(...),
 ):
     directory = Path(tempfile.mkdtemp(prefix="kriptovideo-"))
     try:
         input_path = _save_upload(file, directory, "video")
-        result = VideoEncryptor(_cipher(algorithm)).encrypt_file(input_path, password)
+        result = VideoEncryptor(VigenereAESCipher(vigenere_key)).encrypt_file(input_path, aes_key)
         return _download(result, directory)
     except (FileNotFoundError, ValueError) as exc:
         shutil.rmtree(directory, ignore_errors=True)
@@ -102,13 +103,13 @@ def encrypt_video(
 @app.post("/api/decrypt")
 def decrypt_video(
     file: UploadFile = File(...),
-    algorithm: str = Form(...),
-    password: str = Form(...),
+    vigenere_key: str = Form(...),
+    aes_key: str = Form(...),
 ):
     directory = Path(tempfile.mkdtemp(prefix="kriptovideo-"))
     try:
         input_path = _save_upload(file, directory, "video.enc")
-        result = VideoDecryptor(_cipher(algorithm)).decrypt_file(input_path, password)
+        result = VideoDecryptor(VigenereAESCipher(vigenere_key)).decrypt_file(input_path, aes_key)
         return _download(result, directory)
     except (FileNotFoundError, ValueError) as exc:
         shutil.rmtree(directory, ignore_errors=True)

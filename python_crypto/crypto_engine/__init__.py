@@ -6,6 +6,7 @@ from .base_cipher import BaseCipher
 from .camellia_cipher import CamelliaCipher
 from .chacha20_cipher import ChaCha20Cipher
 from .decryptor import VideoDecryptor
+from .vigenere_aes_cipher import VigenereAESCipher
 from .encryptor import VideoEncryptor
 
 __all__ = [
@@ -16,4 +17,5 @@ __all__ = [
     "CamelliaCipher",
     "VideoEncryptor",
     "VideoDecryptor",
+    "VigenereAESCipher",
 ]

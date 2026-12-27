@@ -6,13 +6,10 @@ import com.kriptovideo.bridge.PythonCryptoBridge.Status;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingWorker;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -32,25 +29,16 @@ import java.io.File;
  */
 public class VideoCryptoFrame extends JFrame {
 
-    private static final String[] ALGORITHMS = {
-        "AES",
-        "ChaCha20",
-        "AES-CCM",
-        "Camellia"
-    };
-
     private final PythonCryptoBridge bridge;
 
     private JTextField txtFilePath;
     private JButton btnBrowse;
-    private JComboBox<String> cmbAlgorithm;
-    private JPasswordField txtKey;
-    private JCheckBox chkShowKey;
+    private JTextField txtKey1;
+    private JTextField txtKey2;
     private JButton btnEncrypt;
     private JButton btnDecrypt;
     private JLabel lblStatus;
 
-    private char defaultEchoChar;
 
     public VideoCryptoFrame() {
         this.bridge = new PythonCryptoBridge();
@@ -96,35 +84,27 @@ public class VideoCryptoFrame extends JFrame {
         gbc.weightx = 0.0;
         formPanel.add(btnBrowse, gbc);
 
-        // Baris 2: Pilihan Algoritma Kriptografi
+        // Baris 2: Kunci Vigenere
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
-        formPanel.add(new JLabel("Algoritma:"), gbc);
-
-        cmbAlgorithm = new JComboBox<>(ALGORITHMS);
+        formPanel.add(new JLabel("Kunci Teks Vigenere:"), gbc);
+        txtKey1 = new JTextField("KRIPTOGRAFI2024");
         gbc.gridx = 1;
         gbc.gridwidth = 2;
         gbc.weightx = 1.0;
-        formPanel.add(cmbAlgorithm, gbc);
+        formPanel.add(txtKey1, gbc);
         gbc.gridwidth = 1;
 
-        // Baris 3: Input Kunci Enkripsi
+        // Baris 3: Kunci AES-256
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
-        formPanel.add(new JLabel("Kunci Enkripsi:"), gbc);
-
-        txtKey = new JPasswordField();
-        defaultEchoChar = txtKey.getEchoChar();
+        formPanel.add(new JLabel("Kunci AES-256 (64 hex):"), gbc);
+        txtKey2 = new JTextField();
         gbc.gridx = 1;
         gbc.weightx = 1.0;
-        formPanel.add(txtKey, gbc);
-
-        chkShowKey = new JCheckBox("Tampilkan");
-        gbc.gridx = 2;
-        gbc.weightx = 0.0;
-        formPanel.add(chkShowKey, gbc);
+        formPanel.add(txtKey2, gbc);
 
         // Baris 4: Tombol Enkripsi & Dekripsi
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 8));
@@ -157,14 +137,6 @@ public class VideoCryptoFrame extends JFrame {
     private void initListeners() {
         btnBrowse.addActionListener(e -> chooseFile());
 
-        chkShowKey.addActionListener(e -> {
-            if (chkShowKey.isSelected()) {
-                txtKey.setEchoChar((char) 0);
-            } else {
-                txtKey.setEchoChar(defaultEchoChar);
-            }
-        });
-
         btnEncrypt.addActionListener(e -> startProcess(true));
         btnDecrypt.addActionListener(e -> startProcess(false));
     }
@@ -187,29 +159,29 @@ public class VideoCryptoFrame extends JFrame {
 
     private void startProcess(boolean isEncrypt) {
         String filePath = txtFilePath.getText().trim();
-        String algorithm = (String) cmbAlgorithm.getSelectedItem();
-        String key = new String(txtKey.getPassword());
+        String key1 = txtKey1.getText().trim();
+        String key2 = txtKey2.getText().trim();
 
         if (filePath.isEmpty()) {
             updateStatus("Peringatan: Pilih file video terlebih dahulu melalui tombol Browse.", new Color(180, 100, 0));
             return;
         }
-        if (key.isEmpty()) {
-            updateStatus("Peringatan: Kunci enkripsi tidak boleh kosong.", new Color(180, 100, 0));
+        if (key1.isEmpty() || !key2.matches("[0-9a-fA-F]{64}")) {
+            updateStatus("Peringatan: Isi kunci Vigenere dan kunci AES 64 karakter hex.", new Color(180, 100, 0));
             return;
         }
 
         setControlsEnabled(false);
         String actionName = isEncrypt ? "enkripsi" : "dekripsi";
-        updateStatus("Sedang memproses " + actionName + " (" + algorithm + ")...", new Color(0, 90, 180));
+        updateStatus("Sedang memproses " + actionName + " (Vigenere + AES-256-GCM)...", new Color(0, 90, 180));
 
         SwingWorker<ProcessResult, Void> worker = new SwingWorker<ProcessResult, Void>() {
             @Override
             protected ProcessResult doInBackground() {
                 if (isEncrypt) {
-                    return bridge.encryptVideo(algorithm, filePath, key);
+                    return bridge.encryptVideo(filePath, key1, key2);
                 } else {
-                    return bridge.decryptVideo(algorithm, filePath, key);
+                    return bridge.decryptVideo(filePath, key1, key2);
                 }
             }
 
@@ -235,9 +207,8 @@ public class VideoCryptoFrame extends JFrame {
 
     private void setControlsEnabled(boolean enabled) {
         btnBrowse.setEnabled(enabled);
-        cmbAlgorithm.setEnabled(enabled);
-        txtKey.setEnabled(enabled);
-        chkShowKey.setEnabled(enabled);
+        txtKey1.setEnabled(enabled);
+        txtKey2.setEnabled(enabled);
         btnEncrypt.setEnabled(enabled);
         btnDecrypt.setEnabled(enabled);
     }

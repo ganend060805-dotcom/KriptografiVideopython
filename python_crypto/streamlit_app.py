@@ -7,22 +7,13 @@ from pathlib import Path
 import streamlit as st
 
 from crypto_engine import (
-    AESCCMCipher,
-    AESCipher,
-    CamelliaCipher,
-    ChaCha20Cipher,
     VideoDecryptor,
     VideoEncryptor,
+    VigenereAESCipher,
 )
 
 LOGGER = logging.getLogger(__name__)
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
-ALGORITHMS = {
-    "AES-256-GCM": AESCipher,
-    "ChaCha20-Poly1305": ChaCha20Cipher,
-    "AES-256-CCM": AESCCMCipher,
-    "Camellia-256-CBC + HMAC": CamelliaCipher,
-}
 VIDEO_EXTENSIONS = ["mp4", "avi", "mkv", "mov", "wmv", "flv", "webm"]
 
 
@@ -34,7 +25,7 @@ def _uploaded_filename(filename: str) -> str:
     return filename.replace("\\", "/").rsplit("/", 1)[-1]
 
 
-def _process_file(uploaded_file, algorithm_name: str, password: str, is_encrypt: bool) -> None:
+def _process_file(uploaded_file, vigenere_key: str, aes_key: str, is_encrypt: bool) -> None:
     st.session_state.pop("result", None)
     if uploaded_file is None:
         st.error("Pilih file terlebih dahulu.")
@@ -42,8 +33,8 @@ def _process_file(uploaded_file, algorithm_name: str, password: str, is_encrypt:
     if uploaded_file.size > MAX_UPLOAD_BYTES:
         st.error("Ukuran file melebihi batas 100 MB.")
         return
-    if not password:
-        st.error("Kunci rahasia tidak boleh kosong.")
+    if not vigenere_key or len(aes_key) != 64 or any(c not in "0123456789abcdefABCDEF" for c in aes_key):
+        st.error("Isi kunci Vigenere dan kunci AES 64 karakter heksadesimal.")
         return
 
     filename = _uploaded_filename(uploaded_file.name)
@@ -56,14 +47,14 @@ def _process_file(uploaded_file, algorithm_name: str, password: str, is_encrypt:
             with tempfile.TemporaryDirectory(prefix="kriptovideo-") as temp_dir:
                 input_path = Path(temp_dir) / filename
                 input_path.write_bytes(uploaded_file.getvalue())
-                cipher = ALGORITHMS[algorithm_name]()
+                cipher = VigenereAESCipher(vigenere_key)
                 if is_encrypt:
                     output_path = VideoEncryptor(cipher).encrypt_file(
-                        input_path, password
+                        input_path, aes_key
                     )
                 else:
                     output_path = VideoDecryptor(cipher).decrypt_file(
-                        input_path, password
+                        input_path, aes_key
                     )
                 st.session_state["result"] = {
                     "data": output_path.read_bytes(),
@@ -258,20 +249,19 @@ with st.container(key="form_card"):
         key="video_upload",
         on_change=_clear_result,
     )
-    algorithm_column, password_column = st.columns(2)
-    with algorithm_column:
-        algorithm_name = st.selectbox(
-            "Algoritma",
-            list(ALGORITHMS),
-            key="algorithm",
+    key1_column, key2_column = st.columns(2)
+    with key1_column:
+        vigenere_key = st.text_input(
+            "Lapisan 1 — Kunci Teks Vigenere",
+            value="KRIPTOGRAFI2024",
+            key="vigenere_key",
             on_change=_clear_result,
         )
-    with password_column:
-        password = st.text_input(
-            "Kunci rahasia",
-            type="password",
-            key="password",
-            autocomplete="new-password",
+    with key2_column:
+        aes_key = st.text_input(
+            "Lapisan 2 — Kunci AES-256 (64 karakter hex)",
+            key="aes_key",
+            max_chars=64,
             on_change=_clear_result,
         )
     encrypt_column, decrypt_column = st.columns(2)
@@ -281,9 +271,9 @@ with st.container(key="form_card"):
         decrypt_clicked = st.button("Dekripsi file", type="primary", key="decrypt_button")
 
     if encrypt_clicked:
-        _process_file(uploaded_file, algorithm_name, password, True)
+        _process_file(uploaded_file, vigenere_key, aes_key, True)
     elif decrypt_clicked:
-        _process_file(uploaded_file, algorithm_name, password, False)
+        _process_file(uploaded_file, vigenere_key, aes_key, False)
 
     result = st.session_state.get("result")
     if result:
@@ -300,7 +290,7 @@ with st.container(key="form_card"):
 
 st.markdown(
     """
-    <div class="kv-trust"><span>AES-256-GCM</span><span>ChaCha20-Poly1305</span><span>AES-256-CCM</span><span>Camellia-256-CBC + HMAC</span></div>
+    <div class="kv-trust"><span>Vigenere Cipher</span><span>AES-256-GCM</span></div>
     <footer class="kv-footer">KriptoVideo — Enkripsi file video berbasis web.</footer>
     """,
     unsafe_allow_html=True,

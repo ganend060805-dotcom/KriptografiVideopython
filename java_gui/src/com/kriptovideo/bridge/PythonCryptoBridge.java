@@ -66,15 +66,15 @@ public class PythonCryptoBridge {
         return direct;
     }
 
-    public ProcessResult encryptVideo(String algorithm, String inputPath, String key) {
-        return runPythonCli("encrypt", algorithm, inputPath, key);
+    public ProcessResult encryptVideo(String inputPath, String key1, String key2) {
+        return runPythonCli("encrypt", inputPath, key1, key2);
     }
 
-    public ProcessResult decryptVideo(String algorithm, String inputPath, String key) {
-        return runPythonCli("decrypt", algorithm, inputPath, key);
+    public ProcessResult decryptVideo(String inputPath, String key1, String key2) {
+        return runPythonCli("decrypt", inputPath, key1, key2);
     }
 
-    private ProcessResult runPythonCli(String mode, String algorithm, String inputPath, String key) {
+    private ProcessResult runPythonCli(String mode, String inputPath, String key1, String key2) {
         Path cliPath = resolveCliPath();
         if (!Files.isRegularFile(cliPath)) {
             return new ProcessResult(
@@ -88,12 +88,12 @@ public class PythonCryptoBridge {
         command.add(cliPath.toString());
         command.add("--mode");
         command.add(mode);
-        command.add("--algorithm");
-        command.add(algorithm);
         command.add("--input");
         command.add(inputPath);
-        command.add("--key");
-        command.add(key);
+        command.add("--key1");
+        command.add(key1);
+        command.add("--key2");
+        command.add(key2);
 
         ProcessBuilder builder = new ProcessBuilder(command);
         File workingDir = cliPath.getParent().toFile();
